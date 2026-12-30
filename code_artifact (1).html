@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺北市立陽明高及中學-班級幹部/小老師志願選填系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ym: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        /* 原生拖曳時的視覺回饋 */
+        .drag-over-top {
+            border-top: 3px solid #2563eb !important;
+        }
+        .drag-over-bottom {
+            border-bottom: 3px solid #2563eb !important;
+        }
+        .dragging-item {
+            opacity: 0.45;
+            background-color: #eff6ff !important;
+            border: 2px dashed #3b82f6 !important;
+        }
+        /* 搜尋高亮樣式 */
+        .highlight-item {
+            border-color: #f59e0b !important;
+            background-color: #fffbeb !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+        }
+        /* 美化捲軸 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 / 學校標題橫幅 -->
+    <header class="bg-gradient-to-r from-ym-900 via-indigo-900 to-ym-800 text-white shadow-md">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-blue-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-medium text-blue-200 tracking-wider uppercase mb-0.5">Class Cadre & Subject Leader Selection</p>
+                        <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight leading-snug">
+                            臺北市立陽明高及中學-班級幹部/小老師志願選填系統
+                        </h1>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-blue-50 self-start sm:self-center shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    共 34 項職務（幹部 21 / 小老師 13）
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- 訊息提示浮動區 (Toast Notification) -->
+        <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full px-4 sm:px-0"></div>
+
+        <!-- 區塊 1：學生基本資料填寫區 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-ym-100 text-ym-800 flex items-center justify-center font-bold text-sm">1</span>
+                <h2 class="text-lg font-bold text-slate-800">學生基本資料</h2>
+                <span class="text-xs text-rose-500 font-medium ml-auto">* 為必填欄位</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                <div>
+                    <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        班級 <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="student-class" placeholder="例如：101 或 高一仁"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-ym-500 focus:border-ym-500 transition">
+                </div>
+
+                <div>
+                    <label for="student-seat" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        座號 <span class="text-rose-500">*</span>
+                    </label>
+                    <select id="student-seat"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-ym-500 focus:border-ym-500 transition">
+                        <option value="">請選擇座號 (1~34)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        姓名 <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="text" id="student-name" placeholder="請輸入真實姓名"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-ym-500 focus:border-ym-500 transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：34項職務志願排序區 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-ym-100 text-ym-800 flex items-center justify-center font-bold text-sm">2</span>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">志願序排列（共 34 項）</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            可點擊右側「<strong class="text-slate-700">⤒ 置頂 / ↑ 上移 / ↓ 下移</strong>」按鈕、直接<strong class="text-slate-700">拖曳整列</strong>，或點擊左側「<strong class="text-slate-700">第 X 志願</strong>」直接輸入想移至的名次。
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-medium self-start sm:self-center">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>幹部 (21)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>小老師 (13)
+                    </span>
+                </div>
+            </div>
+
+            <!-- 輔助工具列：搜尋標亮、篩選、重置、隨機打亂 -->
+            <div class="flex flex-col md:flex-row gap-3 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                <div class="relative flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                    <input type="text" id="search-role" placeholder="快速搜尋並標亮職務（例如：班長、英文、資訊）..."
+                        class="w-full rounded-lg border border-slate-300 pl-9 pr-8 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition">
+                    <button id="clear-search" type="button" title="清除搜尋" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ym-800 text-white transition">
+                        全部顯示
+                    </button>
+                    <button type="button" data-filter="cadre" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition">
+                        僅看幹部
+                    </button>
+                    <button type="button" data-filter="teacher" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition">
+                        僅看小老師
+                    </button>
+                    <div class="h-5 w-px bg-slate-300 mx-0.5 hidden sm:block"></div>
+                    <button type="button" id="btn-shuffle" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 flex items-center gap-1 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        隨機打亂
+                    </button>
+                    <button type="button" id="btn-reset" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 flex items-center gap-1 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                        </svg>
+                        重置預設
+                    </button>
+                </div>
+            </div>
+
+            <!-- 排序清單容器 -->
+            <div id="roles-list" class="space-y-2.5">
+                <!-- 由原生 JavaScript 動態渲染 34 個項目 -->
+            </div>
+        </section>
+
+        <!-- 區塊 3：匯出與操作區 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-ym-100 text-ym-800 flex items-center justify-center font-bold text-sm">3</span>
+                <h2 class="text-lg font-bold text-slate-800">下載試算表與彙整提交</h2>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 p-3.5 rounded-xl bg-blue-50/70 border border-blue-100">
+                <div class="text-sm text-slate-700">
+                    <span class="font-semibold text-ym-900">個人 CSV 下載格式：</span>
+                    <span class="text-xs text-slate-500 block sm:inline">已內建 UTF-8 BOM，使用 Microsoft Excel 開啟不會有中文亂碼。</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm font-medium shrink-0">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="csv-format" value="horizontal" checked class="text-ym-600 focus:ring-ym-500">
+                        <span>橫向總表式</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="csv-format" value="vertical" class="text-ym-600 focus:ring-ym-500">
+                        <span>直式清單式</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" id="btn-add-to-class"
+                    class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm hover:shadow transition active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    提交志願並存入本機紀錄
+                </button>
+
+                <button type="button" id="btn-download-single"
+                    class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-ym-800 hover:bg-ym-900 text-white font-semibold text-sm shadow-sm hover:shadow transition active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    下載個人 CSV
+                </button>
+
+                <button type="button" id="btn-copy-row"
+                    class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm border border-slate-300 transition active:scale-[0.98]">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    一鍵複製本筆資料
+                </button>
+            </div>
+        </section>
+
+        <!-- 區塊 4：教師管理專區（密碼保護） -->
+        <section id="teacher-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <!-- 未解鎖狀態 -->
+            <div id="teacher-locked-view" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-800">教師管理專區（已鎖定）</h2>
+                        <p class="text-xs text-slate-500">全班 34 人填寫進度、已填名單與總表匯出功能受密碼保護，請由導師輸入密碼解鎖。</p>
+                    </div>
+                </div>
+                <button type="button" id="btn-teacher-login-open"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    教師管理登入
+                </button>
+            </div>
+
+            <!-- 已解鎖狀態 -->
+            <div id="teacher-unlocked-view" class="hidden space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">教師管理面板（已解鎖）</h2>
+                            <p class="text-xs text-slate-500">管理本機暫存的全班 34 位同學志願紀錄。</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-export-all"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            匯出全班彙整總表 (CSV)
+                        </button>
+                        <button type="button" id="btn-change-password"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition">
+                            修改管理密碼
+                        </button>
+                        <button type="button" id="btn-clear-all"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+                            清空所有紀錄
+                        </button>
+                        <button type="button" id="btn-teacher-lock"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition">
+                            鎖定並退出管理模式
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 進度條與未填座號提示 -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+                            <span class="text-slate-700">目前已收集 <span id="collected-count" class="text-ym-700 text-base">0</span> / 34 份</span>
+                            <span id="collected-percent" class="text-slate-500">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-slate-200">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-ym-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-slate-600">
+                        <span class="font-semibold text-slate-700">尚未填寫座號：</span>
+                        <span id="missing-seats" class="text-rose-600 font-medium leading-relaxed">載入中...</span>
+                    </div>
+                </div>
+
+                <!-- 已提交名單列表 -->
+                <div id="records-container" class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div id="records-empty" class="py-10 text-center text-slate-400 text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-2 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        目前尚無暫存的學生資料，學生填妥上方表單後點擊「提交志願並存入本機紀錄」即可在此顯示。
+                    </div>
+                    <div id="records-table-wrapper" class="hidden overflow-x-auto max-h-80 custom-scrollbar">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0 z-10">
+                                <tr>
+                                    <th class="px-4 py-2.5 whitespace-nowrap">班級</th>
+                                    <th class="px-4 py-2.5 whitespace-nowrap">座號</th>
+                                    <th class="px-4 py-2.5 whitespace-nowrap">姓名</th>
+                                    <th class="px-4 py-2.5 whitespace-nowrap">填寫時間</th>
+                                    <th class="px-4 py-2.5 whitespace-nowrap">前三志願預覽</th>
+                                    <th class="px-4 py-2.5 whitespace-nowrap text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+            臺北市立陽明高及中學-班級幹部/小老師志願選填系統 &bull; 100% 原生 JavaScript 排序引擎，資料皆於本地端安全處理。
+        </div>
+    </footer>
+
+    <!-- 自訂 Modal 對話框（取代原生 alert / confirm） -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-slate-800 text-base">系統提示</h3>
+                <button type="button" id="modal-close-x" class="text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="modal-body" class="p-6 text-sm text-slate-700 max-h-[60vh] overflow-y-auto custom-scrollbar"></div>
+            <div id="modal-footer" class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================
+         * 【教師預設管理密碼設定】
+         * 老師若想更改預設密碼，只需直接修改下方引號內的文字即可。
+         * 若老師曾在網頁上透過「修改管理密碼」自訂新密碼，系統會優先採用 localStorage 內的自訂密碼。
+         * =====================================================
+         */
+        const DEFAULT_TEACHER_PASSWORD = "8888";
+        const PASSWORD_STORAGE_KEY = 'ymhs_teacher_password_v1';
+        const STORAGE_KEY = 'ymhs_cadre_records_v1';
+
+        /**
+         * 初始 34 項職務清單定義（幹部 21 項 + 小老師 13 項）
+         */
+        const DEFAULT_ROLES = [
+            // 幹部 (21)
+            { id: 'c1', name: '班長', category: 'cadre' },
+            { id: 'c2', name: '副班長', category: 'cadre' },
+            { id: 'c3', name: '學藝', category: 'cadre' },
+            { id: 'c4', name: '副學藝', category: 'cadre' },
+            { id: 'c5', name: '資訊', category: 'cadre' },
+            { id: 'c6', name: '圖書', category: 'cadre' },
+            { id: 'c7', name: '設備', category: 'cadre' },
+            { id: 'c8', name: '輔導', category: 'cadre' },
+            { id: 'c9', name: '膳食', category: 'cadre' },
+            { id: 'c10', name: '副膳食', category: 'cadre' },
+            { id: 'c11', name: '資源', category: 'cadre' },
+            { id: 'c12', name: '副資源', category: 'cadre' },
+            { id: 'c13', name: '風紀', category: 'cadre' },
+            { id: 'c14', name: '副風紀', category: 'cadre' },
+            { id: 'c15', name: '康樂', category: 'cadre' },
+            { id: 'c16', name: '副康樂', category: 'cadre' },
+            { id: 'c17', name: '衛生', category: 'cadre' },
+            { id: 'c18', name: '副衛生', category: 'cadre' },
+            { id: 'c19', name: '總務', category: 'cadre' },
+            { id: 'c20', name: '班代表', category: 'cadre' },
+            { id: 'c21', name: '國際事務', category: 'cadre' },
+            // 小老師 (13)
+            { id: 't1', name: '國文小老師1', category: 'teacher' },
+            { id: 't2', name: '國文小老師2', category: 'teacher' },
+            { id: 't3', name: '英文小老師1', category: 'teacher' },
+            { id: 't4', name: '英文小老師2', category: 'teacher' },
+            { id: 't5', name: '數學小老師1', category: 'teacher' },
+            { id: 't6', name: '數學小老師2', category: 'teacher' },
+            { id: 't7', name: '地理小老師', category: 'teacher' },
+            { id: 't8', name: '歷史小老師', category: 'teacher' },
+            { id: 't9', name: '生物小老師', category: 'teacher' },
+            { id: 't10', name: '物理小老師', category: 'teacher' },
+            { id: 't11', name: '資訊小老師', category: 'teacher' },
+            { id: 't12', name: '閩南語小老師', category: 'teacher' },
+            { id: 't13', name: '健康護理小老師', category: 'teacher' }
+        ];
+
+        // 全域狀態：preferences 陣列存放 34 項職務順序
+        let preferences = DEFAULT_ROLES.map(r => ({ ...r }));
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let draggedIndex = null;
+
+        // DOM 參照
+        const seatSelect = document.getElementById('student-seat');
+        const classInput = document.getElementById('student-class');
+        const nameInput = document.getElementById('student-name');
+        const rolesListEl = document.getElementById('roles-list');
+        const searchInput = document.getElementById('search-role');
+        const clearSearchBtn = document.getElementById('clear-search');
+
+        /**
+         * 應用程式初始化
+         */
+        function initApp() {
+            // 填充 1~34 座號選單
+            for (let i = 1; i <= 34; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${i} 號`;
+                seatSelect.appendChild(opt);
+            }
+
+            renderList();
+            renderClassRecords();
+            bindEvents();
+        }
+
+        /**
+         * 核心陣列操作：移動項目位置
+         * @param {number} index - 該項目在 preferences 總表中的真實索引 (0~33)
+         * @param {string} action - 'top' | 'up' | 'down'
+         */
+        function movePreference(index, action) {
+            if (index < 0 || index >= preferences.length) return;
+
+            if (action === 'top' && index > 0) {
+                const [item] = preferences.splice(index, 1);
+                preferences.unshift(item);
+            } else if (action === 'up' && index > 0) {
+                const [item] = preferences.splice(index, 1);
+                preferences.splice(index - 1, 0, item);
+            } else if (action === 'down' && index < preferences.length - 1) {
+                const [item] = preferences.splice(index, 1);
+                preferences.splice(index + 1, 0, item);
+            }
+
+            renderList();
+        }
+
+        /**
+         * 快速輸入名次並移動該項目
+         * @param {number} index - 該項目目前在 preferences 中的真實索引 (0~33)
+         */
+        function promptMoveToRank(index) {
+            const role = preferences[index];
+            const currentRank = index + 1;
+            const bodyHtml = `
+                <div class="space-y-3">
+                    <p class="text-slate-700">
+                        將「<strong class="text-ym-800">${role.name}</strong>」（目前第 ${currentRank} 志願）直接移動到第幾志願？
+                    </p>
+                    <input type="number" id="jump-rank-input" min="1" max="${preferences.length}" value="${currentRank}"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ym-500">
+                    <p class="text-xs text-slate-400">請輸入 1 到 ${preferences.length} 之間的數字。</p>
+                </div>
+            `;
+
+            showModal('快速調整志願名次', bodyHtml, [
+                { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                {
+                    text: '立即移動',
+                    class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-ym-800 hover:bg-ym-900 text-white transition',
+                    onClick: () => {
+                        const val = parseInt(document.getElementById('jump-rank-input').value, 10);
+                        if (isNaN(val) || val < 1 || val > preferences.length) {
+                            showToast(`請輸入 1 至 ${preferences.length} 之間的數字！`, 'error');
+                            return;
+                        }
+                        const targetIndex = val - 1;
+                        if (targetIndex !== index) {
+                            const [item] = preferences.splice(index, 1);
+                            preferences.splice(targetIndex, 0, item);
+                            renderList();
+                            showToast(`已將「${role.name}」移至第 ${val} 志願！`, 'success');
+                        }
+                        closeModal();
+                    }
+                }
+            ]);
+
+            setTimeout(() => {
+                const input = document.getElementById('jump-rank-input');
+                if (input) {
+                    input.focus();
+                    input.select();
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            document.querySelector('#modal-footer button:last-child')?.click();
+                        }
+                    });
+                }
+            }, 50);
+        }
+
+        /**
+         * 渲染 34 項職務排序清單（100% 原生 JavaScript + HTML5 Drag & Drop）
+         */
+        function renderList() {
+            rolesListEl.innerHTML = '';
+            const searchTerm = currentSearch.trim().toLowerCase();
+            const total = preferences.length;
+
+            preferences.forEach((role, index) => {
+                const matchesFilter = currentFilter === 'all' || role.category === currentFilter;
+                if (!matchesFilter) return;
+
+                const isCadre = role.category === 'cadre';
+                const catBadgeStyle = isCadre
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                const catText = isCadre ? '幹部' : '小老師';
+
+                // 前三志願給予醒目的金色/藍色徽章
+                let rankBadgeStyle = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                if (index === 0) rankBadgeStyle = 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200';
+                else if (index === 1) rankBadgeStyle = 'bg-blue-100 text-ym-800 border-blue-300 hover:bg-blue-200';
+                else if (index === 2) rankBadgeStyle = 'bg-sky-50 text-sky-800 border-sky-200 hover:bg-sky-100';
+
+                const isHighlighted = searchTerm && role.name.toLowerCase().includes(searchTerm);
+
+                const itemEl = document.createElement('div');
+                itemEl.dataset.index = index;
+                itemEl.draggable = true;
+                itemEl.className = `role-item flex items-center justify-between gap-2 sm:gap-3 bg-white border border-slate-200 hover:border-ym-300 rounded-xl p-2.5 sm:p-3 transition-all shadow-sm cursor-grab active:cursor-grabbing ${isHighlighted ? 'highlight-item' : ''}`;
+
+                itemEl.innerHTML = `
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                        <!-- 拖曳指示圖示 -->
+                        <div class="text-slate-400 shrink-0 hidden sm:block select-none" title="按住拖曳排序">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+                                <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+                                <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+                            </svg>
+                        </div>
+
+                        <!-- 志願序徽章（點擊可快速輸入名次） -->
+                        <button type="button" onclick="promptMoveToRank(${index})" title="點擊直接輸入想移動到的名次"
+                            class="shrink-0 w-20 sm:w-24 text-center py-1.5 px-2 rounded-lg text-xs sm:text-sm font-bold border transition cursor-pointer ${rankBadgeStyle}">
+                            第 ${index + 1} 志願
+                        </button>
+
+                        <!-- 類別標籤與職務名稱 -->
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 min-w-0">
+                            <span class="self-start sm:self-center inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${catBadgeStyle} shrink-0">
+                                ${catText}
+                            </span>
+                            <span class="font-bold text-slate-800 text-sm sm:text-base truncate">${role.name}</span>
+                        </div>
+                    </div>
+
+                    <!-- 右側操作按鈕群：明確綁定 onclick 且 type="button"，不被拖曳攔截 -->
+                    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0" draggable="false" onmousedown="event.stopPropagation()">
+                        <button type="button" onclick="movePreference(${index}, 'top')" ${index === 0 ? 'disabled' : ''} title="置頂（移至第 1 志願）"
+                            class="px-2 py-1.5 sm:px-2.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-ym-50 hover:text-ym-700 hover:border-ym-200 transition disabled:opacity-30 disabled:pointer-events-none">
+                            ⤒ <span class="hidden sm:inline">置頂</span>
+                        </button>
+                        <button type="button" onclick="movePreference(${index}, 'up')" ${index === 0 ? 'disabled' : ''} title="上移一名"
+                            class="px-2 py-1.5 sm:px-2.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-ym-50 hover:text-ym-700 hover:border-ym-200 transition disabled:opacity-30 disabled:pointer-events-none">
+                            ↑ <span class="hidden sm:inline">上移</span>
+                        </button>
+                        <button type="button" onclick="movePreference(${index}, 'down')" ${index === total - 1 ? 'disabled' : ''} title="下移一名"
+                            class="px-2 py-1.5 sm:px-2.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-ym-50 hover:text-ym-700 hover:border-ym-200 transition disabled:opacity-30 disabled:pointer-events-none">
+                            ↓ <span class="hidden sm:inline">下移</span>
+                        </button>
+                    </div>
+                `;
+
+                // 綁定原生 HTML5 Drag & Drop 事件
+                itemEl.addEventListener('dragstart', (e) => {
+                    // 若點擊在按鈕內則取消拖曳
+                    if (e.target.closest('button')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    draggedIndex = index;
+                    itemEl.classList.add('dragging-item');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(index));
+                });
+
+                itemEl.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (draggedIndex === null || draggedIndex === index) return;
+
+                    const rect = itemEl.getBoundingClientRect();
+                    const isTopHalf = (e.clientY - rect.top) < rect.height / 2;
+                    itemEl.classList.toggle('drag-over-top', isTopHalf);
+                    itemEl.classList.toggle('drag-over-bottom', !isTopHalf);
+                });
+
+                itemEl.addEventListener('dragleave', () => {
+                    itemEl.classList.remove('drag-over-top', 'drag-over-bottom');
+                });
+
+                itemEl.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    itemEl.classList.remove('drag-over-top', 'drag-over-bottom');
+                    if (draggedIndex === null || draggedIndex === index) return;
+
+                    const [movedItem] = preferences.splice(draggedIndex, 1);
+                    // 依據實際索引插入新位置
+                    preferences.splice(index, 0, movedItem);
+                    draggedIndex = null;
+                    renderList();
+                });
+
+                itemEl.addEventListener('dragend', () => {
+                    draggedIndex = null;
+                    document.querySelectorAll('.role-item').forEach(el => {
+                        el.classList.remove('dragging-item', 'drag-over-top', 'drag-over-bottom');
+                    });
+                });
+
+                rolesListEl.appendChild(itemEl);
+            });
+        }
+
+        /**
+         * 綁定頁面全域事件
+         */
+        function bindEvents() {
+            // 搜尋框
+            searchInput.addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !currentSearch);
+                renderList();
+            });
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                currentSearch = '';
+                clearSearchBtn.classList.add('hidden');
+                renderList();
+            });
+
+            // 篩選按鈕
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentFilter = btn.dataset.filter;
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        if (b.dataset.filter === currentFilter) {
+                            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-ym-800 text-white transition';
+                        } else {
+                            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition';
+                        }
+                    });
+                    renderList();
+                });
+            });
+
+            // 隨機打亂
+            document.getElementById('btn-shuffle').addEventListener('click', () => {
+                for (let i = preferences.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [preferences[i], preferences[j]] = [preferences[j], preferences[i]];
+                }
+                renderList();
+                showToast('已隨機打亂 34 項職務順序！', 'info');
+            });
+
+            // 重置預設順序
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                showModal('重置確認', '確定要將 34 項職務順序重置回系統預設順序嗎？', [
+                    { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                    {
+                        text: '確定重置',
+                        class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition',
+                        onClick: () => {
+                            preferences = DEFAULT_ROLES.map(r => ({ ...r }));
+                            renderList();
+                            closeModal();
+                            showToast('已重置為預設順序。', 'success');
+                        }
+                    }
+                ]);
+            });
+
+            // 提交 / 下載 / 複製
+            document.getElementById('btn-add-to-class').addEventListener('click', handleAddToClass);
+            document.getElementById('btn-download-single').addEventListener('click', handleDownloadSingle);
+            document.getElementById('btn-copy-row').addEventListener('click', handleCopyRow);
+
+            // 教師管理功能
+            document.getElementById('btn-export-all').addEventListener('click', handleExportAll);
+            document.getElementById('btn-teacher-login-open').addEventListener('click', openTeacherLoginModal);
+            document.getElementById('btn-teacher-lock').addEventListener('click', () => {
+                document.getElementById('teacher-unlocked-view').classList.add('hidden');
+                document.getElementById('teacher-locked-view').classList.remove('hidden');
+                showToast('已鎖定教師管理專區。', 'info');
+            });
+            document.getElementById('btn-change-password').addEventListener('click', openChangePasswordModal);
+            document.getElementById('btn-clear-all').addEventListener('click', () => {
+                const records = getRecords();
+                if (records.length === 0) {
+                    showToast('目前沒有可清空的名單資料。', 'info');
+                    return;
+                }
+                showModal('清空全部名單', `確定要刪除本機暫存的所有 ${records.length} 筆學生資料嗎？此操作無法復原。`, [
+                    { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                    {
+                        text: '確定清空',
+                        class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition',
+                        onClick: () => {
+                            saveRecords([]);
+                            renderClassRecords();
+                            closeModal();
+                            showToast('已清空本機彙整名單。', 'success');
+                        }
+                    }
+                ]);
+            });
+
+            document.getElementById('modal-close-x').addEventListener('click', closeModal);
+        }
+
+        /**
+         * 驗證學生基本資料
+         */
+        function validateStudentInfo() {
+            const studentClass = classInput.value.trim();
+            const seat = seatSelect.value;
+            const name = nameInput.value.trim();
+
+            if (!studentClass) {
+                showToast('請填寫「班級」欄位！', 'error');
+                classInput.focus();
+                return null;
+            }
+            if (!seat) {
+                showToast('請選擇「座號」（1～34 號）！', 'error');
+                seatSelect.focus();
+                return null;
+            }
+            if (!name) {
+                showToast('請填寫「姓名」欄位！', 'error');
+                nameInput.focus();
+                return null;
+            }
+            return { studentClass, seat, name };
+        }
+
+        function escapeCsvField(field) {
+            const str = String(field ?? '');
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        function downloadCsv(csvContent, filename) {
+            // 加上 UTF-8 BOM (\uFEFF) 確保 Microsoft Excel 直接開啟不亂碼
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function handleDownloadSingle() {
+            const info = validateStudentInfo();
+            if (!info) return;
+
+            const format = document.querySelector('input[name="csv-format"]:checked').value;
+            const prefNames = preferences.map(r => r.name);
+            let csv = '';
+
+            if (format === 'horizontal') {
+                const headers = ['班級', '座號', '姓名', ...prefNames.map((_, i) => `志願${i + 1}`)];
+                const row = [info.studentClass, info.seat, info.name, ...prefNames];
+                csv = headers.map(escapeCsvField).join(',') + '\n' + row.map(escapeCsvField).join(',');
+            } else {
+                const headers = ['班級', '座號', '姓名', '志願序', '類別', '職務名稱'];
+                const rows = preferences.map((r, i) => [
+                    info.studentClass, info.seat, info.name, `志願${i + 1}`,
+                    r.category === 'cadre' ? '幹部' : '小老師', r.name
+                ]);
+                csv = headers.map(escapeCsvField).join(',') + '\n' + rows.map(row => row.map(escapeCsvField).join(',')).join('\n');
+            }
+
+            const filename = `陽明高及中學_幹部志願_${info.studentClass}_${info.seat}號_${info.name}.csv`;
+            downloadCsv(csv, filename);
+            showToast(`已成功下載「${info.name}」的志願表 CSV！`, 'success');
+        }
+
+        function handleCopyRow() {
+            const info = validateStudentInfo();
+            if (!info) return;
+
+            const rowData = [info.studentClass, info.seat, info.name, ...preferences.map(r => r.name)];
+            const textToCopy = rowData.join('\t');
+
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('已複製本筆橫向資料！可直接貼上至 Excel 或 Google 試算表。', 'success');
+            } catch {
+                showToast('複製失敗，請改用下載 CSV 功能。', 'error');
+            } finally {
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function getRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveRecords(records) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function handleAddToClass() {
+            const info = validateStudentInfo();
+            if (!info) return;
+
+            const records = getRecords();
+            const newRecord = {
+                studentClass: info.studentClass,
+                seat: Number(info.seat),
+                name: info.name,
+                preferences: preferences.map(r => r.name),
+                updatedAt: new Date().toLocaleString('zh-TW', { hour12: false })
+            };
+
+            const existingIdx = records.findIndex(r => r.studentClass === newRecord.studentClass && Number(r.seat) === newRecord.seat);
+
+            const commitSave = () => {
+                if (existingIdx !== -1) records[existingIdx] = newRecord;
+                else records.push(newRecord);
+                records.sort((a, b) => a.studentClass.localeCompare(b.studentClass) || a.seat - b.seat);
+                saveRecords(records);
+                renderClassRecords();
+                showToast(`已成功儲存「${info.seat} 號 ${info.name}」的志願紀錄！`, 'success');
+            };
+
+            if (existingIdx !== -1) {
+                showModal('座號重複提示', `本機紀錄中已有「${info.studentClass} ${info.seat} 號 ${records[existingIdx].name}」的資料，是否以本次新的志願排序覆蓋？`, [
+                    { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                    { text: '覆蓋更新', class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition', onClick: () => { commitSave(); closeModal(); } }
+                ]);
+            } else {
+                commitSave();
+            }
+        }
+
+        function handleExportAll() {
+            const records = getRecords();
+            if (records.length === 0) {
+                showToast('目前尚無任何學生資料可供匯出！', 'error');
+                return;
+            }
+
+            const headers = ['班級', '座號', '姓名', '填寫時間', ...Array.from({ length: 34 }, (_, i) => `志願${i + 1}`)];
+            const rows = records.map(r => [r.studentClass, r.seat, r.name, r.updatedAt || '', ...r.preferences]);
+            const csv = headers.map(escapeCsvField).join(',') + '\n' + rows.map(row => row.map(escapeCsvField).join(',')).join('\n');
+
+            const today = new Date().toISOString().slice(0, 10);
+            downloadCsv(csv, `陽明高及中學_全班幹部志願彙整總表_${today}.csv`);
+            showToast(`已匯出全班共 ${records.length} 筆資料的 CSV 總表！`, 'success');
+        }
+
+        function getTeacherPassword() {
+            try {
+                return localStorage.getItem(PASSWORD_STORAGE_KEY) || DEFAULT_TEACHER_PASSWORD;
+            } catch {
+                return DEFAULT_TEACHER_PASSWORD;
+            }
+        }
+
+        function openTeacherLoginModal() {
+            const bodyHtml = `
+                <div class="space-y-3">
+                    <p class="text-slate-600">請輸入教師管理密碼以檢視全班進度與匯出總表：</p>
+                    <input type="password" id="teacher-pwd-input" placeholder="請輸入管理密碼"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ym-500">
+                    <p class="text-xs text-slate-400">提示：預設密碼為 8888（可在 HTML 原始碼上方自行修改）。</p>
+                </div>
+            `;
+            showModal('教師管理登入', bodyHtml, [
+                { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                { text: '解鎖進入', class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition', onClick: verifyTeacherPassword }
+            ]);
+
+            setTimeout(() => {
+                const input = document.getElementById('teacher-pwd-input');
+                if (input) {
+                    input.focus();
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') verifyTeacherPassword();
+                    });
+                }
+            }, 50);
+        }
+
+        function verifyTeacherPassword() {
+            const input = document.getElementById('teacher-pwd-input');
+            if ((input ? input.value : '') === getTeacherPassword()) {
+                document.getElementById('teacher-locked-view').classList.add('hidden');
+                document.getElementById('teacher-unlocked-view').classList.remove('hidden');
+                renderClassRecords();
+                closeModal();
+                showToast('驗證成功，已解鎖教師管理專區！', 'success');
+            } else {
+                showToast('密碼錯誤，請重新輸入！', 'error');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        }
+
+        function openChangePasswordModal() {
+            const bodyHtml = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">請輸入新管理密碼</label>
+                        <input type="password" id="new-pwd-input" placeholder="至少 4 個字元"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ym-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">再次確認新密碼</label>
+                        <input type="password" id="confirm-pwd-input" placeholder="請再輸入一次新密碼"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ym-500">
+                    </div>
+                </div>
+            `;
+            showModal('修改教師管理密碼', bodyHtml, [
+                { text: '取消', class: 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-200 transition', onClick: closeModal },
+                {
+                    text: '儲存新密碼',
+                    class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-ym-800 hover:bg-ym-900 text-white transition',
+                    onClick: () => {
+                        const p1 = document.getElementById('new-pwd-input').value.trim();
+                        const p2 = document.getElementById('confirm-pwd-input').value.trim();
+                        if (p1.length < 4) return showToast('密碼長度請至少輸入 4 個字元。', 'error');
+                        if (p1 !== p2) return showToast('兩次輸入的新密碼不一致！', 'error');
+                        localStorage.setItem(PASSWORD_STORAGE_KEY, p1);
+                        closeModal();
+                        showToast('教師管理密碼已更新！', 'success');
+                    }
+                }
+            ]);
+        }
+
+        function renderClassRecords() {
+            const records = getRecords();
+            const count = records.length;
+            const percent = Math.min(100, Math.round((count / 34) * 100));
+
+            document.getElementById('collected-count').textContent = count;
+            document.getElementById('collected-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            const filledSeats = new Set(records.map(r => Number(r.seat)));
+            const missing = [];
+            for (let i = 1; i <= 34; i++) {
+                if (!filledSeats.has(i)) missing.push(`${i}號`);
+            }
+            const missingEl = document.getElementById('missing-seats');
+            if (missingEl) {
+                if (missing.length === 0) {
+                    missingEl.textContent = '全班 34 位同學皆已完成填寫！';
+                    missingEl.className = 'text-emerald-600 font-semibold';
+                } else {
+                    missingEl.textContent = missing.join('、');
+                    missingEl.className = 'text-rose-600 font-medium leading-relaxed';
+                }
+            }
+
+            const emptyEl = document.getElementById('records-empty');
+            const tableWrapper = document.getElementById('records-table-wrapper');
+            const tbody = document.getElementById('records-tbody');
+
+            if (count === 0) {
+                emptyEl.classList.remove('hidden');
+                tableWrapper.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            tableWrapper.classList.remove('hidden');
+            tbody.innerHTML = '';
+
+            records.forEach((rec, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                const top3 = rec.preferences.slice(0, 3).map((p, i) =>
+                    `<span class="inline-block bg-blue-50 text-ym-800 border border-blue-100 px-1.5 py-0.5 rounded text-xs mr-1">${i + 1}.${p}</span>`
+                ).join('');
+
+                tr.innerHTML = `
+                    <td class="px-4 py-2.5 font-medium text-slate-700 whitespace-nowrap">${rec.studentClass}</td>
+                    <td class="px-4 py-2.5 font-bold text-slate-800 whitespace-nowrap">${rec.seat}</td>
+                    <td class="px-4 py-2.5 font-semibold text-slate-800 whitespace-nowrap">${rec.name}</td>
+                    <td class="px-4 py-2.5 text-xs text-slate-500 whitespace-nowrap">${rec.updatedAt || '-'}</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap">${top3}</td>
+                    <td class="px-4 py-2.5 whitespace-nowrap text-right space-x-1">
+                        <button type="button" class="view-rec-btn text-xs font-semibold text-ym-700 hover:bg-ym-50 px-2.5 py-1 rounded-lg transition" data-idx="${idx}">查看</button>
+                        <button type="button" class="del-rec-btn text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition" data-idx="${idx}">刪除</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tbody.querySelectorAll('.view-rec-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const rec = records[Number(btn.dataset.idx)];
+                    const listHtml = rec.preferences.map((p, i) => `
+                        <div class="flex items-center gap-2 py-1 border-b border-slate-100 last:border-0">
+                            <span class="w-16 text-xs font-bold text-ym-700">志願 ${i + 1}</span>
+                            <span class="text-slate-800 font-medium">${p}</span>
+                        </div>
+                    `).join('');
+                    showModal(`${rec.studentClass} ${rec.seat}號 ${rec.name} 的志願排序`, listHtml, [
+                        { text: '關閉', class: 'px-4 py-2 rounded-lg text-sm font-semibold bg-ym-800 text-white hover:bg-ym-900 transition', onClick: closeModal }
+                    ]);
+                });
+            });
+
+            tbody.querySelectorAll('.del-rec-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    const rec = records[idx];
+                    records.splice(idx, 1);
+                    saveRecords(records);
+                    renderClassRecords();
+                    showToast(`已刪除 ${rec.seat} 號 ${rec.name} 的資料。`, 'info');
+                });
+            });
+        }
+
+        function showModal(title, bodyHtml, buttons) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            const footer = document.getElementById('modal-footer');
+            footer.innerHTML = '';
+            buttons.forEach(btnCfg => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = btnCfg.text;
+                btn.className = btnCfg.class;
+                btn.addEventListener('click', btnCfg.onClick);
+                footer.appendChild(btn);
+            });
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white border-emerald-600',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-ym-900 text-white border-ym-800'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 translate-y-[-10px] opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-[-10px]', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
